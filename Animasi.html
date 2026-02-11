@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ekosistem Sawah Indonesia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    /* Background layers */
+    .sky-gradient {
+      background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 40%, #98D8AA 100%);
+    }
+    
+    .sky-gradient.unbalanced {
+      background: linear-gradient(180deg, #D4A574 0%, #E8C4A0 40%, #C9B896 100%);
+    }
+    
+    /* Mountain styling */
+    .mountain {
+      position: absolute;
+      bottom: 45%;
+      width: 100%;
+      height: 25%;
+    }
+    
+    .mountain-path {
+      fill: #4A7C59;
+      transition: fill 2s ease;
+    }
+    
+    .unbalanced .mountain-path {
+      fill: #8B7355;
+    }
+    
+    /* Rice field layers */
+    .rice-field {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 50%;
+      background: linear-gradient(180deg, #7CB342 0%, #558B2F 50%, #33691E 100%);
+      transition: background 2s ease;
+    }
+    
+    .rice-field.unbalanced {
+      background: linear-gradient(180deg, #A68B5B 0%, #8B7355 50%, #6B5344 100%);
+    }
+    
+    /* Water reflection */
+    .water-reflection {
+      position: absolute;
+      bottom: 5%;
+      left: 10%;
+      right: 10%;
+      height: 8%;
+      background: linear-gradient(90deg, transparent, rgba(135, 206, 235, 0.4), transparent);
+      border-radius: 50%;
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    
+    @keyframes shimmer {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.7; }
+    }
+    
+    /* Rice plants */
+    .rice-plant {
+      position: absolute;
+      bottom: 10%;
+      animation: sway 4s ease-in-out infinite;
+    }
+    
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    
+    /* Animal animations */
+    .grasshopper {
+      position: absolute;
+      animation: hop 2s ease-in-out infinite;
+    }
+    
+    @keyframes hop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    
+    .frog {
+      position: absolute;
+      animation: frogJump 3s ease-in-out infinite;
+    }
+    
+    @keyframes frogJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-20px) scale(1.1); }
+    }
+    
+    .snake {
+      position: absolute;
+      animation: slither 4s ease-in-out infinite;
+    }
+    
+    @keyframes slither {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(10px); }
+    }
+    
+    .eagle {
+      position: absolute;
+      animation: soar 6s ease-in-out infinite;
+    }
+    
+    @keyframes soar {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      25% { transform: translateY(-20px) translateX(30px); }
+      50% { transform: translateY(-10px) translateX(60px); }
+      75% { transform: translateY(-25px) translateX(30px); }
+    }
+    
+    /* Food chain arrows */
+    .arrow-path {
+      stroke-dasharray: 10;
+      animation: flowArrow 1s linear infinite;
+    }
+    
+    @keyframes flowArrow {
+      to { stroke-dashoffset: -20; }
+    }
+    
+    /* Info panel */
+    .info-panel {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Progress bar */
+    .progress-bar {
+      height: 6px;
+      background: #E0E0E0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4CAF50, #8BC34A);
+      border-radius: 3px;
+      transition: width 0.1s linear;
+    }
+    
+    /* Status indicator */
+    .status-balanced {
+      background: linear-gradient(135deg, #4CAF50, #8BC34A);
+    }
+    
+    .status-unbalanced {
+      background: linear-gradient(135deg, #FF5722, #FF9800);
+    }
+    
+    /* Transition overlay */
+    .transition-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    
+    .transition-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    /* Multiplied animals for unbalanced state */
+    .grasshopper-swarm .grasshopper {
+      animation-duration: 1s;
+    }
+    
+    .snake-increase .snake {
+      animation-duration: 2s;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full m-0 p-0 overflow-auto">
+  <div id="app-container" class="w-full h-full min-h-full relative"><!-- Main Animation Container -->
+   <div id="ecosystem" class="sky-gradient w-full h-full relative overflow-hidden" style="min-height: 600px;"><!-- Background Layer: Mountains -->
+    <div class="mountain">
+     <svg viewbox="0 0 1200 200" preserveaspectratio="none" class="w-full h-full"><path class="mountain-path" d="M0,200 L0,150 Q100,80 200,120 Q350,40 500,100 Q650,20 800,80 Q950,30 1100,90 Q1150,70 1200,100 L1200,200 Z" /> <path class="mountain-path" style="opacity:0.7" d="M0,200 L0,170 Q150,120 300,150 Q450,90 600,130 Q750,70 900,120 Q1050,80 1200,140 L1200,200 Z" />
+     </svg>
+    </div><!-- Sun -->
+    <div class="absolute top-8 right-12 w-20 h-20">
+     <svg viewbox="0 0 100 100"><defs>
+       <radialgradient id="sunGrad">
+        <stop offset="0%" stop-color="#FFE082" />
+        <stop offset="100%" stop-color="#FFB300" />
+       </radialgradient>
+      </defs> <circle cx="50" cy="50" r="35" fill="url(#sunGrad)">
+       <animate attributename="r" values="35;38;35" dur="3s" repeatcount="indefinite" />
+      </circle> <!-- Sun rays --> <g stroke="#FFB300" stroke-width="3" stroke-linecap="round">
+       <line x1="50" y1="5" x2="50" y2="15">
+        <animate attributename="y1" values="5;2;5" dur="2s" repeatcount="indefinite" />
+       </line>
+       <line x1="50" y1="85" x2="50" y2="95">
+        <animate attributename="y2" values="95;98;95" dur="2s" repeatcount="indefinite" />
+       </line>
+       <line x1="5" y1="50" x2="15" y2="50">
+        <animate attributename="x1" values="5;2;5" dur="2s" repeatcount="indefinite" />
+       </line>
+       <line x1="85" y1="50" x2="95" y2="50">
+        <animate attributename="x2" values="95;98;95" dur="2s" repeatcount="indefinite" />
+       </line>
+      </g>
+     </svg>
+    </div><!-- Clouds -->
+    <div class="absolute top-12 left-20 opacity-80">
+     <svg width="120" height="60" viewbox="0 0 120 60"><ellipse cx="40" cy="35" rx="30" ry="20" fill="white" /> <ellipse cx="70" cy="30" rx="35" ry="25" fill="white" /> <ellipse cx="95" cy="38" rx="25" ry="18" fill="white" /> <animate attributename="opacity" values="0.8;0.6;0.8" dur="4s" repeatcount="indefinite" />
+     </svg>
+    </div><!-- Rice Field Layer -->
+    <div id="riceField" class="rice-field"><!-- Rice field texture lines -->
+     <svg class="absolute inset-0 w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100"><defs>
+       <pattern id="ricePattern" width="5" height="10" patternunits="userSpaceOnUse">
+        <line x1="2.5" y1="0" x2="2.5" y2="10" stroke="rgba(255,255,255,0.1)" stroke-width="0.5" />
+       </pattern>
+      </defs> <rect width="100" height="100" fill="url(#ricePattern)" />
+     </svg><!-- Water reflection -->
+     <div class="water-reflection"></div>
+    </div><!-- Rice Plants (Foreground) -->
+    <div id="ricePlants" class="absolute bottom-0 left-0 right-0 h-48"><!-- Rice plant 1 -->
+     <div class="rice-plant" style="left: 5%; animation-delay: 0s;">
+      <svg width="40" height="120" viewbox="0 0 40 120"><path d="M20,120 Q18,80 20,40" stroke="#558B2F" stroke-width="3" fill="none" /> <path d="M20,40 Q10,35 5,20" stroke="#7CB342" stroke-width="2" fill="none" /> <path d="M20,40 Q30,35 35,20" stroke="#7CB342" stroke-width="2" fill="none" /> <ellipse cx="5" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="35" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="20" cy="10" rx="5" ry="10" fill="#AED581" />
+      </svg>
+     </div><!-- More rice plants -->
+     <div class="rice-plant" style="left: 15%; animation-delay: 0.5s;">
+      <svg width="35" height="100" viewbox="0 0 40 120"><path d="M20,120 Q18,80 20,40" stroke="#558B2F" stroke-width="3" fill="none" /> <path d="M20,40 Q10,35 5,20" stroke="#7CB342" stroke-width="2" fill="none" /> <path d="M20,40 Q30,35 35,20" stroke="#7CB342" stroke-width="2" fill="none" /> <ellipse cx="5" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="35" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="20" cy="10" rx="5" ry="10" fill="#AED581" />
+      </svg>
+     </div>
+     <div class="rice-plant" style="left: 30%; animation-delay: 1s;">
+      <svg width="45" height="130" viewbox="0 0 40 120"><path d="M20,120 Q18,80 20,40" stroke="#558B2F" stroke-width="3" fill="none" /> <path d="M20,40 Q10,35 5,20" stroke="#7CB342" stroke-width="2" fill="none" /> <path d="M20,40 Q30,35 35,20" stroke="#7CB342" stroke-width="2" fill="none" /> <ellipse cx="5" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="35" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="20" cy="10" rx="5" ry="10" fill="#AED581" />
+      </svg>
+     </div>
+     <div class="rice-plant" style="left: 50%; animation-delay: 0.3s;">
+      <svg width="38" height="110" viewbox="0 0 40 120"><path d="M20,120 Q18,80 20,40" stroke="#558B2F" stroke-width="3" fill="none" /> <path d="M20,40 Q10,35 5,20" stroke="#7CB342" stroke-width="2" fill="none" /> <path d="M20,40 Q30,35 35,20" stroke="#7CB342" stroke-width="2" fill="none" /> <ellipse cx="5" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="35" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="20" cy="10" rx="5" ry="10" fill="#AED581" />
+      </svg>
+     </div>
+     <div class="rice-plant" style="left: 70%; animation-delay: 0.8s;">
+      <svg width="42" height="125" viewbox="0 0 40 120"><path d="M20,120 Q18,80 20,40" stroke="#558B2F" stroke-width="3" fill="none" /> <path d="M20,40 Q10,35 5,20" stroke="#7CB342" stroke-width="2" fill="none" /> <path d="M20,40 Q30,35 35,20" stroke="#7CB342" stroke-width="2" fill="none" /> <ellipse cx="5" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="35" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="20" cy="10" rx="5" ry="10" fill="#AED581" />
+      </svg>
+     </div>
+     <div class="rice-plant" style="left: 85%; animation-delay: 1.2s;">
+      <svg width="36" height="105" viewbox="0 0 40 120"><path d="M20,120 Q18,80 20,40" stroke="#558B2F" stroke-width="3" fill="none" /> <path d="M20,40 Q10,35 5,20" stroke="#7CB342" stroke-width="2" fill="none" /> <path d="M20,40 Q30,35 35,20" stroke="#7CB342" stroke-width="2" fill="none" /> <ellipse cx="5" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="35" cy="18" rx="4" ry="8" fill="#C5E1A5" /> <ellipse cx="20" cy="10" rx="5" ry="10" fill="#AED581" />
+      </svg>
+     </div>
+    </div><!-- Animals Container -->
+    <div id="animalsContainer" class="absolute inset-0"><!-- EAGLE (Top predator - Background/Sky) -->
+     <div id="eagle" class="eagle" style="top: 8%; left: 20%;">
+      <svg width="80" height="50" viewbox="0 0 80 50"><path d="M40,25 Q20,20 5,30 Q15,25 25,28 Q35,22 40,25" fill="#5D4037" /> <path d="M40,25 Q60,20 75,30 Q65,25 55,28 Q45,22 40,25" fill="#5D4037" /> <ellipse cx="40" cy="25" rx="8" ry="6" fill="#6D4C41" /> <circle cx="36" cy="23" r="2" fill="#212121" /> <path d="M40,27 L43,30 L40,29" fill="#FF9800" />
+      </svg>
+     </div><!-- SNAKE (Midground) -->
+     <div id="snakeContainer">
+      <div id="snake1" class="snake" style="bottom: 25%; left: 60%;">
+       <svg width="70" height="30" viewbox="0 0 70 30"><path d="M5,20 Q15,10 25,20 Q35,30 45,20 Q55,10 65,15" stroke="#2E7D32" stroke-width="6" fill="none" stroke-linecap="round" /> <circle cx="65" cy="15" r="5" fill="#388E3C" /> <circle cx="67" cy="13" r="1.5" fill="#212121" /> <path d="M70,15 L75,13 L75,17 Z" fill="#C62828" />
+       </svg>
+      </div>
+     </div><!-- FROGS (Midground) -->
+     <div id="frogContainer">
+      <div id="frog1" class="frog" style="bottom: 30%; left: 25%;">
+       <svg width="45" height="35" viewbox="0 0 45 35"><ellipse cx="22" cy="22" rx="15" ry="12" fill="#4CAF50" /> <circle cx="15" cy="12" r="6" fill="#66BB6A" /> <circle cx="29" cy="12" r="6" fill="#66BB6A" /> <circle cx="15" cy="10" r="3" fill="white" /> <circle cx="29" cy="10" r="3" fill="white" /> <circle cx="15" cy="10" r="1.5" fill="#212121" /> <circle cx="29" cy="10" r="1.5" fill="#212121" /> <ellipse cx="22" cy="24" rx="4" ry="2" fill="#81C784" /> <path d="M8,30 Q5,35 10,35 Q12,32 10,28" fill="#388E3C" /> <path d="M36,30 Q39,35 34,35 Q32,32 34,28" fill="#388E3C" />
+       </svg>
+      </div>
+      <div id="frog2" class="frog" style="bottom: 35%; left: 45%; animation-delay: 1s;">
+       <svg width="40" height="30" viewbox="0 0 45 35"><ellipse cx="22" cy="22" rx="15" ry="12" fill="#43A047" /> <circle cx="15" cy="12" r="6" fill="#66BB6A" /> <circle cx="29" cy="12" r="6" fill="#66BB6A" /> <circle cx="15" cy="10" r="3" fill="white" /> <circle cx="29" cy="10" r="3" fill="white" /> <circle cx="15" cy="10" r="1.5" fill="#212121" /> <circle cx="29" cy="10" r="1.5" fill="#212121" /> <ellipse cx="22" cy="24" rx="4" ry="2" fill="#81C784" /> <path d="M8,30 Q5,35 10,35 Q12,32 10,28" fill="#388E3C" /> <path d="M36,30 Q39,35 34,35 Q32,32 34,28" fill="#388E3C" />
+       </svg>
+      </div>
+      <div id="frog3" class="frog" style="bottom: 28%; left: 70%; animation-delay: 0.5s;">
+       <svg width="42" height="32" viewbox="0 0 45 35"><ellipse cx="22" cy="22" rx="15" ry="12" fill="#2E7D32" /> <circle cx="15" cy="12" r="6" fill="#4CAF50" /> <circle cx="29" cy="12" r="6" fill="#4CAF50" /> <circle cx="15" cy="10" r="3" fill="white" /> <circle cx="29" cy="10" r="3" fill="white" /> <circle cx="15" cy="10" r="1.5" fill="#212121" /> <circle cx="29" cy="10" r="1.5" fill="#212121" /> <ellipse cx="22" cy="24" rx="4" ry="2" fill="#66BB6A" /> <path d="M8,30 Q5,35 10,35 Q12,32 10,28" fill="#1B5E20" /> <path d="M36,30 Q39,35 34,35 Q32,32 34,28" fill="#1B5E20" />
+       </svg>
+      </div>
+     </div><!-- GRASSHOPPERS (Foreground - on rice plants) -->
+     <div id="grasshopperContainer">
+      <div id="grasshopper1" class="grasshopper" style="bottom: 38%; left: 12%;">
+       <svg width="35" height="25" viewbox="0 0 35 25"><ellipse cx="20" cy="15" rx="12" ry="6" fill="#8BC34A" /> <circle cx="30" cy="12" r="4" fill="#9CCC65" /> <circle cx="32" cy="11" r="1.5" fill="#212121" /> <line x1="30" y1="8" x2="33" y2="3" stroke="#558B2F" stroke-width="1" /> <line x1="32" y1="8" x2="35" y2="4" stroke="#558B2F" stroke-width="1" /> <path d="M12,18 Q5,25 8,25 Q10,22 12,20" fill="#689F38" /> <path d="M15,19 Q10,28 14,27 Q15,24 16,21" fill="#689F38" /> <line x1="8" y1="15" x2="5" y2="18" stroke="#558B2F" stroke-width="1.5" /> <line x1="10" y1="16" x2="7" y2="20" stroke="#558B2F" stroke-width="1.5" />
+       </svg>
+      </div>
+      <div id="grasshopper2" class="grasshopper" style="bottom: 42%; left: 35%; animation-delay: 0.5s;">
+       <svg width="30" height="22" viewbox="0 0 35 25"><ellipse cx="20" cy="15" rx="12" ry="6" fill="#7CB342" /> <circle cx="30" cy="12" r="4" fill="#8BC34A" /> <circle cx="32" cy="11" r="1.5" fill="#212121" /> <line x1="30" y1="8" x2="33" y2="3" stroke="#558B2F" stroke-width="1" /> <line x1="32" y1="8" x2="35" y2="4" stroke="#558B2F" stroke-width="1" /> <path d="M12,18 Q5,25 8,25 Q10,22 12,20" fill="#689F38" /> <path d="M15,19 Q10,28 14,27 Q15,24 16,21" fill="#689F38" />
+       </svg>
+      </div>
+      <div id="grasshopper3" class="grasshopper" style="bottom: 40%; left: 75%; animation-delay: 1s;">
+       <svg width="32" height="24" viewbox="0 0 35 25"><ellipse cx="20" cy="15" rx="12" ry="6" fill="#9CCC65" /> <circle cx="30" cy="12" r="4" fill="#AED581" /> <circle cx="32" cy="11" r="1.5" fill="#212121" /> <line x1="30" y1="8" x2="33" y2="3" stroke="#558B2F" stroke-width="1" /> <line x1="32" y1="8" x2="35" y2="4" stroke="#558B2F" stroke-width="1" /> <path d="M12,18 Q5,25 8,25 Q10,22 12,20" fill="#689F38" /> <path d="M15,19 Q10,28 14,27 Q15,24 16,21" fill="#689F38" />
+       </svg>
+      </div>
+     </div>
+    </div><!-- Food Chain Display -->
+    <div id="foodChainDisplay" class="absolute top-4 left-4 bg-white/90 backdrop-blur rounded-2xl p-4 shadow-lg max-w-xs">
+     <h3 class="text-sm font-bold text-gray-800 mb-2">🔗 Rantai Makanan</h3>
+     <div class="flex items-center justify-between text-xs gap-1">
+      <div class="flex flex-col items-center"><span class="text-2xl">🌾</span> <span class="text-gray-600">Padi</span>
+      </div><span class="text-green-500 font-bold">→</span>
+      <div class="flex flex-col items-center"><span class="text-2xl">🦗</span> <span class="text-gray-600">Belalang</span>
+      </div><span class="text-green-500 font-bold">→</span>
+      <div class="flex flex-col items-center"><span class="text-2xl">🐸</span> <span class="text-gray-600">Katak</span>
+      </div><span class="text-green-500 font-bold">→</span>
+      <div class="flex flex-col items-center"><span class="text-2xl">🐍</span> <span class="text-gray-600">Ular</span>
+      </div><span class="text-green-500 font-bold">→</span>
+      <div class="flex flex-col items-center"><span class="text-2xl">🦅</span> <span class="text-gray-600">Elang</span>
+      </div>
+     </div>
+    </div><!-- Title -->
+    <div class="absolute top-4 left-1/2 transform -translate-x-1/2">
+     <h1 id="mainTitle" class="text-2xl md:text-3xl font-extrabold text-white drop-shadow-lg text-center px-6 py-2 bg-green-600/80 rounded-full">🌾 Ekosistem Sawah Indonesia 🌾</h1>
+    </div><!-- Status Panel -->
+    <div id="statusPanel" class="absolute top-4 right-4 info-panel p-4 min-w-48">
+     <div class="flex items-center gap-2 mb-3">
+      <div id="statusIndicator" class="w-4 h-4 rounded-full status-balanced"></div><span id="statusText" class="font-bold text-gray-800">Ekosistem Seimbang</span>
+     </div>
+     <div class="space-y-2 text-sm">
+      <div class="flex justify-between"><span class="text-gray-600">🐸 Katak:</span> <span id="frogCount" class="font-bold text-green-600">3</span>
+      </div>
+      <div class="flex justify-between"><span class="text-gray-600">🦗 Belalang:</span> <span id="grasshopperCount" class="font-bold text-green-600">3</span>
+      </div>
+      <div class="flex justify-between"><span class="text-gray-600">🐍 Ular:</span> <span id="snakeCount" class="font-bold text-green-600">1</span>
+      </div>
+     </div>
+     <div class="mt-3 pt-3 border-t border-gray-200">
+      <div class="text-xs text-gray-500 mb-1">
+       Waktu: <span id="timeDisplay">0:00</span>
+      </div>
+      <div class="progress-bar">
+       <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+      </div>
+     </div>
+    </div><!-- Info Box (changes based on state) -->
+    <div id="infoBox" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 info-panel p-4 max-w-lg text-center">
+     <p id="infoText" class="text-gray-700 text-sm md:text-base"><strong>🌿 Kondisi Seimbang:</strong> Semua makhluk hidup di sawah hidup harmonis. Katak memakan belalang, menjaga populasi belalang tetap terkendali.</p>
+    </div><!-- Control Buttons -->
+    <div class="absolute bottom-4 right-4 flex flex-col gap-2"><button id="playPauseBtn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full shadow-lg transition-all flex items-center gap-2"> <span id="playIcon">▶️</span> <span id="playText">Mulai</span> </button> <button id="resetBtn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-full shadow-lg transition-all flex items-center gap-2"> 🔄 Ulang </button>
+    </div><!-- Phase Transition Overlay -->
+    <div id="transitionOverlay" class="transition-overlay">
+     <div class="bg-white rounded-2xl p-8 max-w-md text-center shadow-2xl">
+      <div class="text-5xl mb-4">
+       ⚠️
+      </div>
+      <h2 class="text-2xl font-bold text-orange-600 mb-3">Perhatian!</h2>
+      <p id="transitionText" class="text-gray-700">Populasi katak mulai berkurang karena perburuan dan pencemaran...</p><button id="continueBtn" class="mt-4 bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-full transition-all"> Lanjutkan → </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      main_title: 'Ekosistem Sawah Indonesia',
+      primary_color: '#4CAF50',
+      secondary_color: '#8BC34A',
+      background_color: '#87CEEB',
+      text_color: '#333333',
+      accent_color: '#FF9800'
+    };
+
+    let config = { ...defaultConfig };
+
+    // Animation state
+    let animationState = {
+      isPlaying: false,
+      currentTime: 0,
+      totalDuration: 60, // 60 seconds
+      phase: 'balanced', // 'balanced', 'transition', 'unbalanced'
+      animationFrame: null
+    };
+
+    // DOM Elements
+    const ecosystem = document.getElementById('ecosystem');
+    const riceField = document.getElementById('riceField');
+    const frogContainer = document.getElementById('frogContainer');
+    const grasshopperContainer = document.getElementById('grasshopperContainer');
+    const snakeContainer = document.getElementById('snakeContainer');
+    const statusIndicator = document.getElementById('statusIndicator');
+    const statusText = document.getElementById('statusText');
+    const frogCount = document.getElementById('frogCount');
+    const grasshopperCount = document.getElementById('grasshopperCount');
+    const snakeCount = document.getElementById('snakeCount');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const progressFill = document.getElementById('progressFill');
+    const infoText = document.getElementById('infoText');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const transitionOverlay = document.getElementById('transitionOverlay');
+    const continueBtn = document.getElementById('continueBtn');
+    const playIcon = document.getElementById('playIcon');
+    const playText = document.getElementById('playText');
+    const mainTitle = document.getElementById('mainTitle');
+
+    // Info messages for different phases
+    const infoMessages = {
+      balanced: '<strong>🌿 Kondisi Seimbang:</strong> Semua makhluk hidup di sawah hidup harmonis. Katak memakan belalang, menjaga populasi belalang tetap terkendali sehingga padi tumbuh subur.',
+      transition: '<strong>⚠️ Peringatan:</strong> Katak mulai berkurang! Populasi belalang akan meningkat karena predatornya berkurang.',
+      unbalanced: '<strong>🚨 Tidak Seimbang:</strong> Tanpa katak, belalang berkembang biak tanpa kendali dan merusak tanaman padi. Ular juga bertambah mencari mangsa lain. Ekosistem terganggu!'
+    };
+
+    // Format time display
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Update UI based on animation time
+    function updateAnimation() {
+      const progress = (animationState.currentTime / animationState.totalDuration) * 100;
+      progressFill.style.width = `${progress}%`;
+      timeDisplay.textContent = formatTime(animationState.currentTime);
+
+      // Phase transitions based on time
+      if (animationState.currentTime < 20) {
+        // Balanced phase (0-20 seconds)
+        if (animationState.phase !== 'balanced') {
+          setBalancedState();
+        }
+      } else if (animationState.currentTime >= 20 && animationState.currentTime < 22) {
+        // Show transition overlay
+        if (animationState.phase === 'balanced') {
+          showTransitionOverlay();
+        }
+      } else if (animationState.currentTime >= 22) {
+        // Unbalanced phase (22-60 seconds)
+        if (animationState.phase !== 'unbalanced') {
+          setUnbalancedState();
+        }
+        
+        // Gradually increase grasshoppers and decrease frogs visibility
+        const unbalancedProgress = (animationState.currentTime - 22) / (animationState.totalDuration - 22);
+        updateUnbalancedAnimals(unbalancedProgress);
+      }
+    }
+
+    // Set balanced ecosystem state
+    function setBalancedState() {
+      animationState.phase = 'balanced';
+      
+      ecosystem.classList.remove('unbalanced');
+      riceField.classList.remove('unbalanced');
+      
+      statusIndicator.className = 'w-4 h-4 rounded-full status-balanced';
+      statusText.textContent = 'Ekosistem Seimbang';
+      statusText.className = 'font-bold text-green-600';
+      
+      frogCount.textContent = '3';
+      frogCount.className = 'font-bold text-green-600';
+      grasshopperCount.textContent = '3';
+      grasshopperCount.className = 'font-bold text-green-600';
+      snakeCount.textContent = '1';
+      snakeCount.className = 'font-bold text-green-600';
+      
+      infoText.innerHTML = infoMessages.balanced;
+      
+      // Reset animal visibility
+      document.querySelectorAll('#frogContainer > div').forEach(frog => {
+        frog.style.opacity = '1';
+        frog.style.display = 'block';
+      });
+      
+      // Remove extra grasshoppers if any
+      document.querySelectorAll('.extra-grasshopper').forEach(el => el.remove());
+      document.querySelectorAll('.extra-snake').forEach(el => el.remove());
+    }
+
+    // Show transition overlay
+    function showTransitionOverlay() {
+      animationState.phase = 'transition';
+      animationState.isPlaying = false;
+      playIcon.textContent = '▶️';
+      playText.textContent = 'Lanjut';
+      
+      transitionOverlay.classList.add('active');
+      infoText.innerHTML = infoMessages.transition;
+    }
+
+    // Set unbalanced ecosystem state
+    function setUnbalancedState() {
+      animationState.phase = 'unbalanced';
+      
+      ecosystem.classList.add('unbalanced');
+      riceField.classList.add('unbalanced');
+      
+      statusIndicator.className = 'w-4 h-4 rounded-full status-unbalanced';
+      statusText.textContent = 'Ekosistem Tidak Seimbang';
+      statusText.className = 'font-bold text-orange-600';
+      
+      infoText.innerHTML = infoMessages.unbalanced;
+      
+      // Hide frogs gradually
+      const frogs = document.querySelectorAll('#frogContainer > div');
+      frogs.forEach((frog, index) => {
+        setTimeout(() => {
+          frog.style.transition = 'opacity 1s ease';
+          frog.style.opacity = '0';
+        }, index * 500);
+      });
+      
+      frogCount.textContent = '0';
+      frogCount.className = 'font-bold text-red-600';
+      
+      // Add more grasshoppers
+      addExtraGrasshoppers();
+      
+      // Add more snakes
+      addExtraSnakes();
+    }
+
+    // Update animals during unbalanced phase
+    function updateUnbalancedAnimals(progress) {
+      const grasshopperNum = Math.min(3 + Math.floor(progress * 6), 9);
+      const snakeNum = Math.min(1 + Math.floor(progress * 2), 3);
+      
+      grasshopperCount.textContent = grasshopperNum;
+      grasshopperCount.className = 'font-bold text-red-600';
+      snakeCount.textContent = snakeNum;
+      snakeCount.className = 'font-bold text-orange-600';
+    }
+
+    // Add extra grasshoppers for unbalanced state
+    function addExtraGrasshoppers() {
+      const positions = [
+        { bottom: '35%', left: '20%' },
+        { bottom: '45%', left: '55%' },
+        { bottom: '38%', left: '40%' },
+        { bottom: '42%', left: '65%' },
+        { bottom: '36%', left: '85%' },
+        { bottom: '44%', left: '8%' }
+      ];
+      
+      positions.forEach((pos, index) => {
+        setTimeout(() => {
+          const grasshopper = document.createElement('div');
+          grasshopper.className = 'grasshopper extra-grasshopper';
+          grasshopper.style.cssText = `bottom: ${pos.bottom}; left: ${pos.left}; animation-delay: ${index * 0.2}s; opacity: 0; transition: opacity 0.5s ease;`;
+          grasshopper.innerHTML = `
+            <svg width="${28 + Math.random() * 10}" height="${20 + Math.random() * 5}" viewBox="0 0 35 25">
+              <ellipse cx="20" cy="15" rx="12" ry="6" fill="#8BC34A"/>
+              <circle cx="30" cy="12" r="4" fill="#9CCC65"/>
+              <circle cx="32" cy="11" r="1.5" fill="#212121"/>
+              <line x1="30" y1="8" x2="33" y2="3" stroke="#558B2F" stroke-width="1"/>
+              <line x1="32" y1="8" x2="35" y2="4" stroke="#558B2F" stroke-width="1"/>
+              <path d="M12,18 Q5,25 8,25 Q10,22 12,20" fill="#689F38"/>
+              <path d="M15,19 Q10,28 14,27 Q15,24 16,21" fill="#689F38"/>
+            </svg>
+          `;
+          grasshopperContainer.appendChild(grasshopper);
+          
+          requestAnimationFrame(() => {
+            grasshopper.style.opacity = '1';
+          });
+        }, index * 300);
+      });
+    }
+
+    // Add extra snakes for unbalanced state
+    function addExtraSnakes() {
+      const positions = [
+        { bottom: '22%', left: '30%' },
+        { bottom: '28%', left: '80%' }
+      ];
+      
+      positions.forEach((pos, index) => {
+        setTimeout(() => {
+          const snake = document.createElement('div');
+          snake.className = 'snake extra-snake';
+          snake.style.cssText = `bottom: ${pos.bottom}; left: ${pos.left}; animation-delay: ${index * 0.5}s; opacity: 0; transition: opacity 0.5s ease;`;
+          snake.innerHTML = `
+            <svg width="60" height="25" viewBox="0 0 70 30">
+              <path d="M5,20 Q15,10 25,20 Q35,30 45,20 Q55,10 65,15" stroke="#2E7D32" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <circle cx="65" cy="15" r="4" fill="#388E3C"/>
+              <circle cx="67" cy="13" r="1.5" fill="#212121"/>
+              <path d="M70,15 L75,13 L75,17 Z" fill="#C62828"/>
+            </svg>
+          `;
+          snakeContainer.appendChild(snake);
+          
+          requestAnimationFrame(() => {
+            snake.style.opacity = '1';
+          });
+        }, 1000 + index * 500);
+      });
+    }
+
+    // Animation loop
+    function animationLoop(timestamp) {
+      if (!animationState.startTimestamp) {
+        animationState.startTimestamp = timestamp;
+      }
+      
+      if (animationState.isPlaying) {
+        const elapsed = (timestamp - animationState.startTimestamp) / 1000;
+        animationState.currentTime = animationState.pausedTime + elapsed;
+        
+        if (animationState.currentTime >= animationState.totalDuration) {
+          animationState.currentTime = animationState.totalDuration;
+          animationState.isPlaying = false;
+          playIcon.textContent = '🔄';
+          playText.textContent = 'Selesai';
+        }
+        
+        updateAnimation();
+      }
+      
+      animationState.animationFrame = requestAnimationFrame(animationLoop);
+    }
+
+    // Play/Pause toggle
+    function togglePlayPause() {
+      if (animationState.currentTime >= animationState.totalDuration) {
+        resetAnimation();
+        return;
+      }
+      
+      animationState.isPlaying = !animationState.isPlaying;
+      
+      if (animationState.isPlaying) {
+        animationState.startTimestamp = null;
+        animationState.pausedTime = animationState.currentTime;
+        playIcon.textContent = '⏸️';
+        playText.textContent = 'Jeda';
+      } else {
+        playIcon.textContent = '▶️';
+        playText.textContent = 'Lanjut';
+      }
+    }
+
+    // Reset animation
+    function resetAnimation() {
+      animationState.isPlaying = false;
+      animationState.currentTime = 0;
+      animationState.pausedTime = 0;
+      animationState.startTimestamp = null;
+      animationState.phase = 'balanced';
+      
+      playIcon.textContent = '▶️';
+      playText.textContent = 'Mulai';
+      
+      setBalancedState();
+      progressFill.style.width = '0%';
+      timeDisplay.textContent = '0:00';
+      
+      transitionOverlay.classList.remove('active');
+    }
+
+    // Continue after transition
+    function continueAfterTransition() {
+      transitionOverlay.classList.remove('active');
+      animationState.pausedTime = animationState.currentTime;
+      animationState.startTimestamp = null;
+      animationState.isPlaying = true;
+      playIcon.textContent = '⏸️';
+      playText.textContent = 'Jeda';
+    }
+
+    // Event listeners
+    playPauseBtn.addEventListener('click', togglePlayPause);
+    resetBtn.addEventListener('click', resetAnimation);
+    continueBtn.addEventListener('click', continueAfterTransition);
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          
+          // Update title
+          if (mainTitle) {
+            mainTitle.textContent = `🌾 ${config.main_title || defaultConfig.main_title} 🌾`;
+          }
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                cfg.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                cfg.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            },
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (value) => {
+                cfg.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (value) => {
+                cfg.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                cfg.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['main_title', cfg.main_title || defaultConfig.main_title]
+        ])
+      });
+    }
+
+    // Start animation loop
+    requestAnimationFrame(animationLoop);
+
+    // Auto-start for preview
+    setTimeout(() => {
+      if (!animationState.isPlaying && animationState.currentTime === 0) {
+        // Don't auto-start, let user control
+      }
+    }, 1000);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cc0875fc53c0b95',t:'MTc3MDc3ODEyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
